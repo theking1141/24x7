@@ -1,32 +1,30 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <link rel="stylesheet" href="form.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Форма обратной связи</title>
+  <link rel="stylesheet" href="form.css">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <div id="zammad-feedback-form">form will be placed in here</div>
-
-
-<script id="zammad_form_script" src="https://help.sohofamily.ru/assets/form/form.js"></script>
-
-
-  
-  
-  
 </head>
 <body>
-  <script>
-$(function() {
-  $('#zammad-feedback-form').ZammadForm({
-    messageTitle: 'Форма обратной связи',
-    messageSubmit: 'Отправить',
-    messageThankYou: 'Благодарим Вас за ваше обращение (#%s)! Мы свяжемся с Вами в ближайшее время.',
-    showTitle: true,
-    attachmentSupport: true
-  });
-});
-</script>
 
-  </body>
+  <div style="max-width: 500px; margin: 40px auto; font-family: sans-serif;">
+    <div id="zammad-feedback-form">Загрузка формы...</div>
+  </div>
+
+  <script id="zammad_form_script" src="https://help.sohofamily.ru/assets/form/form.js"></script>
+  <script>
+    $(function() {
+      $('#zammad-feedback-form').ZammadForm({
+        messageTitle: 'Форма обратной связи',
+        messageSubmit: 'Отправить',
+        messageThankYou: 'Благодарим Вас за ваше обращение (#%s)! Мы свяжемся с Вами в ближайшее время.',
+        showTitle: true,
+        attachmentSupport: true
+      });
+    });
+  </script>
+
+</body>
 </html>
