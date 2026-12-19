@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html  >
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="generator" content="Mobirise v6.1.12, mobirise.com">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+  <link rel="shortcut icon" href="assets/images/screenshot-116.jpg" type="image/x-icon">
+  <meta name="description" content="">
+  
+  
+  <title>Форма обратной связи</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <div id="zammad-feedback-form">form will be placed in here</div>
+
+<script id="zammad_form_script" src="https://help.sohofamily.ru/assets/form/form.js"></script>
+
+<script>
+$(function() {
+  $('#zammad-feedback-form').ZammadForm({
+    messageTitle: 'Форма обратной связи',
+    messageSubmit: 'Отправить',
+    messageThankYou: 'Благодарим Вас за ваше обращение (#%s)! Мы свяжемся с Вами в ближайшее время.',
+    showTitle: true,
+    attachmentSupport: true
+  });
+});
+</script>
+  
+  
+  
+</head>
+<body>
+  
+
+  </body>
+</html>
