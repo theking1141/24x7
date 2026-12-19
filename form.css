@@ -82,3 +82,43 @@
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
   color: #949494;
 }
+
+/* Оформление подписей к полям */
+.zammad-form label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+/* Оформление текстовых полей и выпадающих списков */
+.zammad-form-control {
+  padding: 10px 12px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #fff;
+  transition: border-color 0.2s;
+}
+
+.zammad-form-control:focus {
+  outline: none;
+  border-color: #2b7de9;
+}
+
+/* Оформление кнопки отправки */
+.zammad-form button[type="submit"] {
+  background-color: #2b7de9;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.zammad-form button[type="submit"]:hover {
+  background-color: #1c64c7;
+}
