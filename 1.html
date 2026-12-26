@@ -85,6 +85,7 @@
   .result.show { display: block; }
   .result.success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
   .result.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .result.info { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-100); }
   .result h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
   .result pre { margin: 8px 0 0; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
   .hint { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
@@ -98,13 +99,13 @@
 <div class="container">
   <header>
     <h1>Изменение цен в ресторане Дружба</h1>
-    <p>Обновление через Webhook Server (R-Keeper XML)</p>
+    <p>Отправка через Webhook Server (R-Keeper XML)</p>
   </header>
   <form id="priceForm">
     <div class="field">
-      <label for="password">Пароль доступа (Bearer token)</label>
+      <label for="password">Пароль доступа</label>
       <input type="password" id="password" placeholder="Введите токен" autocomplete="off" required>
-      <div class="hint">Сохраняется в браузере. Это тот же секрет, что вы задали в Webhook Server.</div>
+      <div class="hint">Тот же секрет, что вы указали в Webhook Server.</div>
     </div>
     <div id="itemsContainer"></div>
     <button type="button" class="btn btn-secondary" id="addRow">+ Добавить позицию</button>
@@ -114,8 +115,7 @@
 </div>
 
 <script>
-  // ⚠️ ЗАМЕНИТЕ на адрес вашего Webhook Server и slug endpoint'а
-  // Пример: http://46.17.54.75:8081/hook/change-price
+  // ⚠️ Адрес вашего Webhook Server
   const API_URL = 'http://46.17.54.75:8081/hook/change-price';
   const PASSWORD_KEY = 'rk7_price_token';
 
@@ -155,55 +155,52 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const token = passwordInput.value.trim();
-    if (!token) return showResult(false, 'Введите токен доступа');
+    if (!token) return showResult('error', 'Введите токен доступа');
 
     const items = [];
     for (const row of Array.from(itemsContainer.children)) {
       const code = row.querySelector('.code-input').value.trim();
       const price = parseFloat(row.querySelector('.price-input').value);
-      if (!code || isNaN(price) || price < 0) return showResult(false, 'Заполните все поля корректно');
+      if (!code || isNaN(price) || price < 0) return showResult('error', 'Заполните все поля корректно');
       items.push({ code, price });
     }
-    if (items.length === 0) return showResult(false, 'Добавьте хотя бы одну позицию');
+    if (items.length === 0) return showResult('error', 'Добавьте хотя бы одну позицию');
 
     localStorage.setItem(PASSWORD_KEY, token);
     submitBtn.disabled = true;
     submitBtn.textContent = 'Отправка...';
     resultDiv.className = 'result';
 
+    // ⚠️ no-cors: Authorization и application/json НЕ поддерживаются,
+    // поэтому шлём text/plain с JSON-телом, токен — внутри тела.
+    const payload = JSON.stringify({ token, items });
+
     try {
-      const response = await fetch(API_URL, {
+      await fetch(API_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
-        body: JSON.stringify({ items })
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: payload
       });
-
-      const ct = response.headers.get('content-type') || '';
-      const data = ct.includes('json') ? await response.json() : { raw: await response.text() };
-
-      if (response.ok && data.exitCode === 0) {
-        showResult(true, 'Цены успешно обновлены', data.stdout || data.raw);
-      } else {
-        const errMsg = data.error || (data.stdout ? data.stdout.trim() : 'Ошибка выполнения');
-        showResult(false, errMsg, data.stderr || data.raw);
-      }
+      // При no-cors ответ непрозрачный — прочитать его нельзя.
+      // Факт отсутствия исключения означает, что браузер отправил запрос.
+      showResult(
+        'info',
+        'Запрос отправлен',
+        'Проверьте цены в R-Keeper через несколько секунд. Если цены не изменились — проверьте лог Webhook Server.'
+      );
     } catch (err) {
-      showResult(false, 'Ошибка соединения: ' + err.message);
+      showResult('error', 'Не удалось отправить запрос: ' + err.message);
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Применить цены';
     }
   });
 
-  function showResult(success, message, details) {
-    resultDiv.className = 'result show ' + (success ? 'success' : 'error');
+  function showResult(type, message, details) {
+    resultDiv.className = 'result show ' + type;
     let html = `<h3>${escapeHtml(message)}</h3>`;
-    if (details) {
-      html += `<pre>${escapeHtml(String(details))}</pre>`;
-    }
+    if (details) html += `<pre>${escapeHtml(String(details))}</pre>`;
     resultDiv.innerHTML = html;
   }
 
