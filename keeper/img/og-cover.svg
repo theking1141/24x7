@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#062518"/>
+      <stop offset="55%" stop-color="#0B3D28"/>
+      <stop offset="100%" stop-color="#0A2533"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1050" cy="110" r="240" fill="#00A651" opacity="0.22"/>
+  <circle cx="140" cy="560" r="210" fill="#1F6FEB" opacity="0.20"/>
+  <rect x="72" y="72" width="160" height="44" rx="22" fill="#00A651"/>
+  <text x="152" y="101" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">МОСКВА И МО</text>
+  <text x="72" y="230" font-family="Arial, sans-serif" font-size="64" font-weight="800" fill="#FFFFFF">Обслуживание r_keeper</text>
+  <text x="72" y="308" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#6CE8A8">Поддержка ресторанов 24/7</text>
+  <text x="72" y="390" font-family="Arial, sans-serif" font-size="28" fill="#D5E2E8">ЕГАИС · Честный Знак · StoreHouse · Wi-Fi · Сети · Серверы в ДЦ</text>
+  <rect x="72" y="468" width="520" height="84" rx="24" fill="#FFFFFF" opacity="0.12"/>
+  <text x="104" y="520" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">+7 (495) 128-45-90 · Реакция 15 минут</text>
+</svg>

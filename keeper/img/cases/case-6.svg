@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Приём 180 броней в день без потерь">
+  <defs>
+    <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D2B36"/>
+      <stop offset="100%" stop-color="#0B1821"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#cg)"/>
+  <circle cx="820" cy="110" r="190" fill="#2BB673" opacity="0.22"/>
+  <circle cx="140" cy="480" r="160" fill="#1F6FEB" opacity="0.18"/>
+  <rect x="64" y="70" width="380" height="44" rx="22" fill="#2BB673" opacity="0.22"/>
+  <text x="86" y="99" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#6CE8A8">Телефония Asterisk + CRM · ЦАО</text>
+  <text x="64" y="190" font-family="Arial, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">Приём 180 броней в день без потерь</text>
+  <rect x="64" y="246" width="832" height="214" rx="26" fill="#FFFFFF" opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.16"/>
+  <rect x="96" y="284" width="240" height="18" rx="9" fill="#2FD07E" opacity="0.8"/>
+  <rect x="96" y="320" width="520" height="14" rx="7" fill="#E8EEF2" opacity="0.45"/>
+  <rect x="96" y="350" width="440" height="14" rx="7" fill="#E8EEF2" opacity="0.30"/>
+  <rect x="96" y="394" width="170" height="38" rx="19" fill="#00A651"/>
+  <text x="181" y="419" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">SLA ВЫПОЛНЕН</text>
+  <circle cx="760" cy="352" r="68" fill="none" stroke="#2FD07E" stroke-width="10" opacity="0.75"/>
+  <path d="M732 352 L752 372 L792 330" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
