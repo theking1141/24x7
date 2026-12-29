@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Изменение цен — Заварка</title>
+<style>
+  :root {
+    --blue-900: #1e3a8a; --blue-700: #1d4ed8; --blue-600: #2563eb;
+    --blue-500: #3b82f6; --blue-100: #dbeafe; --blue-50: #eff6ff;
+    --gray-900: #111827; --gray-700: #374151; --gray-500: #6b7280;
+    --gray-200: #e5e7eb; --white: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--blue-50) 0%, #f8fafc 100%);
+    color: var(--gray-900); min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .container {
+    width: 100%; max-width: 640px; background: var(--white);
+    border-radius: 16px; box-shadow: 0 20px 60px rgba(30, 58, 138, 0.15);
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, var(--blue-700) 0%, var(--blue-600) 100%);
+    color: var(--white); padding: 32px; text-align: center;
+  }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  header p { margin: 8px 0 0; opacity: 0.85; font-size: 14px; }
+  form { padding: 28px; }
+  .field { margin-bottom: 18px; }
+  label {
+    display: block; font-size: 12px; font-weight: 700;
+    color: var(--gray-700); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%; padding: 12px 14px; font-size: 15px;
+    border: 2px solid var(--gray-200); border-radius: 8px;
+    background: var(--white); color: var(--gray-900);
+    transition: border-color 0.2s, box-shadow 0.2s; font-family: inherit;
+  }
+  input:focus {
+    outline: none; border-color: var(--blue-500);
+    box-shadow: 0 0 0 3px var(--blue-100);
+  }
+  .item-row {
+    display: grid; grid-template-columns: 1fr 1fr auto;
+    gap: 12px; margin-bottom: 12px; align-items: end;
+  }
+  .item-row .field { margin-bottom: 0; }
+  .btn {
+    padding: 12px 20px; font-size: 15px; font-weight: 600;
+    border: none; border-radius: 8px; cursor: pointer;
+    transition: all 0.2s; font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--blue-600); color: var(--white);
+    width: 100%; padding: 14px; font-size: 16px; margin-top: 8px;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--blue-700); transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-secondary {
+    background: var(--blue-50); color: var(--blue-700);
+    border: 2px dashed var(--blue-500); width: 100%;
+    padding: 12px; margin-bottom: 18px;
+  }
+  .btn-secondary:hover { background: var(--blue-100); }
+  .btn-remove {
+    background: var(--gray-200); color: var(--gray-700);
+    padding: 12px; font-size: 18px; line-height: 1; min-width: 44px;
+  }
+  .btn-remove:hover { background: #fee2e2; color: #dc2626; }
+  .result {
+    margin-top: 20px; padding: 16px; border-radius: 8px;
+    font-size: 14px; display: none;
+  }
+  .result.show { display: block; }
+  .result.success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+  .result.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .result.info { background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-100); }
+  .result h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+  .result pre { margin: 8px 0 0; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  .hint { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+  @media (max-width: 480px) {
+    .item-row { grid-template-columns: 1fr; }
+    .btn-remove { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Изменение цен в Заварке</h1>
+    <p>Отправка через Webhook Server (R-Keeper XML)</p>
+  </header>
+  <form id="priceForm">
+    <div class="field">
+      <label for="password">Пароль доступа</label>
+      <input type="password" id="password" placeholder="Введите токен" autocomplete="off" required>
+      <div class="hint">Тот же секрет, что вы указали в Webhook Server.</div>
+    </div>
+    <div id="itemsContainer"></div>
+    <button type="button" class="btn btn-secondary" id="addRow">+ Добавить позицию</button>
+    <button type="submit" class="btn btn-primary" id="submitBtn">Применить цены</button>
+    <div id="result" class="result"></div>
+  </form>
+</div>
+
+<script>
+  // ⚠️ Адрес вашего Webhook Server
+  const API_URL = 'https://wh.sohofamily.ru/hook/change-pricezav';
+  const PASSWORD_KEY = 'rk7_price_token';
+
+  const form = document.getElementById('priceForm');
+  const itemsContainer = document.getElementById('itemsContainer');
+  const addRowBtn = document.getElementById('addRow');
+  const submitBtn = document.getElementById('submitBtn');
+  const resultDiv = document.getElementById('result');
+  const passwordInput = document.getElementById('password');
+
+  const saved = localStorage.getItem(PASSWORD_KEY);
+  if (saved) passwordInput.value = saved;
+
+  function createRow(code = '', price = '') {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <div class="field">
+        <label>Код блюда</label>
+        <input type="text" class="code-input" value="${code}" placeholder="46" required>
+      </div>
+      <div class="field">
+        <label>Цена, ₽</label>
+        <input type="number" class="price-input" value="${price}" placeholder="5620" min="0" step="1" required>
+      </div>
+      <button type="button" class="btn btn-remove" title="Удалить">×</button>
+    `;
+    row.querySelector('.btn-remove').addEventListener('click', () => {
+      if (itemsContainer.children.length > 1) row.remove();
+    });
+    itemsContainer.appendChild(row);
+  }
+
+  createRow();
+  addRowBtn.addEventListener('click', () => createRow());
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const token = passwordInput.value.trim();
+    if (!token) return showResult('error', 'Введите токен доступа');
+
+    const items = [];
+    for (const row of Array.from(itemsContainer.children)) {
+      const code = row.querySelector('.code-input').value.trim();
+      const price = parseFloat(row.querySelector('.price-input').value);
+      if (!code || isNaN(price) || price < 0) return showResult('error', 'Заполните все поля корректно');
+      items.push({ code, price });
+    }
+    if (items.length === 0) return showResult('error', 'Добавьте хотя бы одну позицию');
+
+    localStorage.setItem(PASSWORD_KEY, token);
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Отправка...';
+    resultDiv.className = 'result';
+
+    // ⚠️ no-cors: Authorization и application/json НЕ поддерживаются,
+    // поэтому шлём text/plain с JSON-телом, токен — внутри тела.
+    const payload = JSON.stringify({ token, items });
+
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: payload
+      });
+      // При no-cors ответ непрозрачный — прочитать его нельзя.
+      // Факт отсутствия исключения означает, что браузер отправил запрос.
+      showResult(
+        'info',
+        'Запрос выполнен',
+        'Все цены изменены! =)'
+      );
+    } catch (err) {
+      showResult('error', 'Не удалось отправить запрос: ' + err.message);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Применить цены';
+    }
+  });
+
+  function showResult(type, message, details) {
+    resultDiv.className = 'result show ' + type;
+    let html = `<h3>${escapeHtml(message)}</h3>`;
+    if (details) html += `<pre>${escapeHtml(String(details))}</pre>`;
+    resultDiv.innerHTML = html;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+  }
+</script>
+</body>
+</html>
