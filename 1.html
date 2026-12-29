@@ -104,7 +104,7 @@
   <form id="priceForm">
     <div class="field">
       <label for="password">Пароль доступа</label>
-      <input type="password" id="password" placeholder="Введите токен" autocomplete="off" required>
+      <input type="password" inputmode="numeric" pattern="[0-9]*" id="password" placeholder="Введите токен" autocomplete="off" required>
       <div class="hint">Тот же секрет, что вы указали в Webhook Server.</div>
     </div>
     <div id="itemsContainer"></div>
