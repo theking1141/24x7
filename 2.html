@@ -135,11 +135,11 @@
     row.innerHTML = `
       <div class="field">
         <label>Код блюда</label>
-        <input type="text" class="code-input" value="${code}" placeholder="46" required>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" class="code-input" value="${code}" placeholder="46" required>
       </div>
       <div class="field">
         <label>Цена, ₽</label>
-        <input type="number" class="price-input" value="${price}" placeholder="5620" min="0" step="1" required>
+        <input type="number" inputmode="numeric" pattern="[0-9]*" class="price-input" value="${price}" placeholder="5620" min="0" step="1" required>
       </div>
       <button type="button" class="btn btn-remove" title="Удалить">×</button>
     `;
