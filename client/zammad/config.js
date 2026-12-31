@@ -5,7 +5,7 @@
    ========================================================================== */
 window.COMPANY_CONFIG = {
   // Название компании — показывается в шапке и попадает в тело заявки
-  companyName: "ООО Ромашка1",
+  companyName: "Soho Family",
 
   // ID организации в Zammad (Admin → Manage → Organizations → URL страницы организации).
   // ОБЯЗАТЕЛЬНО. Пример: https://zammad.example.com/#organization/profile/123 → 123 Это ИД компании для распределения заявок!!!!
