@@ -13,7 +13,7 @@ window.COMPANY_CONFIG = {
 
   // URL вашего Cloudflare Worker (без слэша в конце).
   // Пустая строка "" допустима только для локального демо (тот же origin).
-  workerUrl: "https://zammad-proxy.info-eb1.workers.dev",
+  workerUrl: "https://zammad-proxy.24x7.com.ru",
 
   // Фиксированный список филиалов (НЕ из Zammad). Значение попадает в тело заявки.
   branches: [
