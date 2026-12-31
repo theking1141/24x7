@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Приватность: страницы портала не индексируются поисковыми системами -->
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Заявки в поддержку</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+  <!-- Шапка: название компании, смена телефона, тема -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../../">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+        </svg>
+        <span class="brand-name" id="companyName">Заявки в поддержку</span>
+      </a>
+      <div class="topbar-actions">
+        <button id="phoneChip" class="phone-chip" type="button" hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span id="phoneChipText"></span>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" title="Сменить тему" aria-label="Сменить тему"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Баннер демо-режима (показывается только если задан config.demoNotice) -->
+  <div class="info-banner-wrap"><div id="demoBanner" class="info-banner" hidden></div></div>
+
+  <main id="app">
+    <!-- ===== Экран 1: ввод телефона ===== -->
+    <section id="view-phone" class="view">
+      <div class="card gate-card">
+        <div class="gate-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+          </svg>
+        </div>
+        <h1>Заявки в поддержку</h1>
+        <p class="muted" id="gateCompany"></p>
+        <p>Введите номер телефона — по нему мы найдём ваши заявки и ответы оператора.</p>
+        <form id="phoneForm" novalidate>
+          <div class="field">
+            <label for="phoneInput">Номер телефона <span class="req">*</span></label>
+            <input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67" required>
+            <p class="field-error" id="phoneError" hidden></p>
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="phoneSubmit">Продолжить</button>
+        </form>
+        <p class="hint">Номер используется только для идентификации. Пароль не нужен.</p>
+      </div>
+    </section>
+
+    <!-- ===== Экран 2: список заявок ===== -->
+    <section id="view-main" class="view" hidden>
+      <button id="newTicketBtn" class="btn btn-primary btn-block btn-lg" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Создать заявку
+      </button>
+      <div class="list-head">
+        <h2>Мои заявки</h2>
+        <button id="refreshBtn" class="icon-btn" type="button" title="Обновить список" aria-label="Обновить список">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+      <div id="ticketList" class="ticket-list" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== Экран 3: создание заявки ===== -->
+    <section id="view-create" class="view" hidden>
+      <div class="view-head">
+        <button class="back-btn" type="button" data-back aria-label="Назад">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        </button>
+        <h2>Новая заявка</h2>
+      </div>
+      <form id="createForm" class="card" novalidate>
+        <div class="field">
+          <label for="branchSelect">Филиал <span class="req">*</span></label>
+          <select id="branchSelect" required>
+            <option value="" selected disabled>Выберите филиал</option>
+          </select>
+          <p class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="subjectInput">Тема <span class="req">*</span></label>
+          <input id="subjectInput" type="text" maxlength="200" placeholder="Например: не работает принтер" required>
+          <p class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="categorySelect">Категория <span class="req">*</span></label>
+          <select id="categorySelect" required>
+            <option value="" selected disabled>Выберите категорию</option>
+          </select>
+          <p class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="descriptionInput">Описание проблемы <span class="req">*</span></label>
+          <textarea id="descriptionInput" maxlength="20000" placeholder="Что случилось? Что уже пробовали сделать?" required></textarea>
+          <p class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="computerInput">Имя компьютера <span class="muted">(необязательно)</span></label>
+          <input id="computerInput" type="text" maxlength="100" placeholder="Например: BUH-PC-07">
+        </div>
+        <div class="field">
+          <label for="createPhone">Телефон для связи <span class="req">*</span></label>
+          <input id="createPhone" type="tel" inputmode="tel" required>
+          <p class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label>Вложения <span class="muted">(необязательно)</span></label>
+          <div class="file-picker" id="createFiles"></div>
+        </div>
+        <div class="upload-progress" id="createProgress" hidden>
+          <div class="progress-label"></div>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary btn-lg" type="submit" id="createSubmit">Создать заявку</button>
+          <button class="btn btn-danger-ghost" type="button" id="createCancelUpload" hidden>Отменить загрузку</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Экран 4: диалог заявки ===== -->
+    <section id="view-ticket" class="view" hidden>
+      <div class="view-head">
+        <button class="back-btn" type="button" data-back aria-label="Назад к списку">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        </button>
+        <div class="ticket-head-info" id="ticketHeadInfo"></div>
+      </div>
+      <div id="articleList" class="articles" aria-live="polite"></div>
+      <form id="replyForm" class="card reply-box" novalidate>
+        <div class="reply-files" id="replyFiles"></div>
+        <div class="upload-progress" id="replyProgress" hidden>
+          <div class="progress-label"></div>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+        </div>
+        <div class="reply-row">
+          <button class="icon-btn reply-attach" type="button" id="replyAttachBtn" title="Прикрепить файлы" aria-label="Прикрепить файлы">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <input type="file" id="replyFileInput" multiple hidden>
+          <textarea id="replyText" class="reply-text" rows="1" maxlength="20000" placeholder="Написать сообщение…" aria-label="Текст сообщения"></textarea>
+          <button class="btn btn-primary reply-send" type="submit" id="replySendBtn" title="Отправить" aria-label="Отправить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Всплывающие уведомления -->
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+
+  <!-- Сначала конфиг компании, затем общая логика -->
+  <script src="config.js"></script>
+  <script src="../../assets/app.js"></script>
+</body>
+</html>
